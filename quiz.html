@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>SC-200 Flashcard Quiz</title>
+<meta name="description" content="SC-200 Security Operations Analyst — 463 flashcard questions">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ── reset ──────────────────────────────────────────────────────────────── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:'Inter',system-ui,sans-serif;background:#07090f;color:#f1f5f9;overflow-x:hidden}
+button{font-family:inherit;cursor:pointer;border:none;background:none}
+img{max-width:100%;display:block}
+
+/* ── vars ───────────────────────────────────────────────────────────────── */
+:root{
+  --bg:#07090f; --card:rgba(255,255,255,0.04); --border:rgba(255,255,255,0.09);
+  --blue:#3b82f6; --blue-lt:#60a5fa; --purple:#8b5cf6; --cyan:#22d3ee;
+  --green:#10b981; --green2:#34d399; --red:#ef4444; --red2:#f87171;
+  --amber:#f59e0b;
+  --t1:#f1f5f9; --t2:#94a3b8; --t3:#475569;
+  --r:20px; --r2:12px;
+  --shadow:0 32px 80px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.05);
+}
+
+/* ── background orbs ────────────────────────────────────────────────────── */
+.orbs{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.orb{position:absolute;border-radius:50%;filter:blur(90px);opacity:.55;animation:drift 22s ease-in-out infinite}
+.o1{width:700px;height:700px;background:radial-gradient(circle,rgba(59,130,246,.16),transparent 70%);top:-250px;left:-250px}
+.o2{width:550px;height:550px;background:radial-gradient(circle,rgba(139,92,246,.13),transparent 70%);bottom:-200px;right:-200px;animation-delay:-9s}
+.o3{width:450px;height:450px;background:radial-gradient(circle,rgba(34,211,238,.09),transparent 70%);top:35%;left:35%;animation-delay:-16s}
+@keyframes drift{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(35px,-45px) scale(1.06)}66%{transform:translate(-25px,35px) scale(.95)}}
+
+/* ── layout ─────────────────────────────────────────────────────────────── */
+#app{position:relative;z-index:1;display:flex;flex-direction:column;min-height:100vh}
+
+/* ── header ─────────────────────────────────────────────────────────────── */
+header{position:sticky;top:0;z-index:100;background:rgba(7,9,15,.84);backdrop-filter:blur(28px) saturate(180%);border-bottom:1px solid var(--border)}
+.hrow{display:flex;align-items:center;gap:10px;padding:10px 18px}
+.badge{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,var(--blue),var(--purple));padding:5px 13px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.5px;flex-shrink:0}
+.exam-sub{font-size:11px;color:var(--t2);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hstats{display:flex;gap:7px;align-items:center}
+.hstat{display:flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;border:1px solid var(--border);background:rgba(255,255,255,.04);font-size:12px;font-weight:700;white-space:nowrap}
+.hstat.ok{color:var(--green2)}.hstat.bad{color:var(--red2)}.hstat.fire{color:var(--amber)}
+.iBtn{width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:var(--r2);border:1px solid var(--border);background:rgba(255,255,255,.04);font-size:15px;color:var(--t2);transition:all .2s;flex-shrink:0}
+.iBtn:hover{background:rgba(255,255,255,.09);color:var(--t1);transform:translateY(-1px)}
+.iBtn.on{color:var(--blue-lt);border-color:rgba(96,165,250,.4);background:rgba(59,130,246,.1)}
+
+/* progress */
+.pbar-wrap{padding:0 18px 5px}
+.pbar-info{display:flex;justify-content:space-between;font-size:10px;font-weight:600;color:var(--t3);margin-bottom:3px;letter-spacing:.4px}
+.pbar-track{height:4px;background:rgba(255,255,255,.06);border-radius:999px;overflow:hidden}
+.pbar-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan));border-radius:999px;transition:width .5s cubic-bezier(.34,1.56,.64,1);position:relative;overflow:hidden}
+.pbar-fill::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent);animation:sh 2.5s linear infinite}
+@keyframes sh{from{transform:translateX(-100%)}to{transform:translateX(300%)}}
+
+/* filter bar */
+.fbar{display:flex;gap:5px;padding:8px 18px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--border)}
+.fbar::-webkit-scrollbar{display:none}
+.fp{flex-shrink:0;padding:4px 13px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.3px;cursor:pointer;border:1px solid var(--border);background:rgba(255,255,255,.03);color:var(--t2);transition:all .2s}
+.fp:hover{background:rgba(255,255,255,.07);color:var(--t1)}
+.fp.on{background:linear-gradient(135deg,rgba(59,130,246,.18),rgba(139,92,246,.18));border-color:rgba(99,102,241,.45);color:var(--blue-lt)}
+
+/* ── main ───────────────────────────────────────────────────────────────── */
+main{flex:1;display:flex;flex-direction:column;align-items:center;padding:24px 14px 100px}
+.card-area{width:100%;max-width:760px;display:flex;flex-direction:column;gap:16px}
+
+/* ── card scene (wrapper — gets the pop entrance on navigation) ──────────── */
+.card-scene{animation:pop .36s cubic-bezier(.34,1.56,.64,1)}
+@keyframes pop{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+
+/* ── card face (the visual card — NO entrance animation here) ───────────── */
+.fc{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:var(--r);backdrop-filter:blur(20px) saturate(160%);
+  box-shadow:var(--shadow);overflow:hidden;
+  transition:border-color .25s,box-shadow .25s;
+  /* animation intentionally omitted — handled by .card-scene */
+}
+.fc:hover{border-color:rgba(96,165,250,.22);box-shadow:var(--shadow),0 0 36px rgba(59,130,246,.07)}
+
+/* flip keyframes — applied inline during flip only */
+@keyframes flipOut{from{opacity:1;transform:perspective(1000px) rotateY(0deg)}to{opacity:0;transform:perspective(1000px) rotateY(75deg)}}
+@keyframes flipIn {from{opacity:0;transform:perspective(1000px) rotateY(-75deg)}to{opacity:1;transform:perspective(1000px) rotateY(0deg)}}
+
+/* ── card top bar ───────────────────────────────────────────────────────── */
+.ctop{display:flex;align-items:center;justify-content:space-between;padding:16px 20px 12px;border-bottom:1px solid var(--border)}
+.cmeta{display:flex;align-items:center;gap:9px}
+/* question number — clickable to jump */
+.qnum{
+  font-size:11px;font-weight:700;color:var(--t3);letter-spacing:1px;text-transform:uppercase;
+  cursor:pointer;border-radius:6px;padding:2px 6px;margin:-2px -6px;
+  transition:background .15s,color .15s
+}
+.qnum:hover{background:rgba(96,165,250,.12);color:var(--blue-lt)}
+.qnum-input{
+  background:rgba(255,255,255,.1);border:1.5px solid rgba(96,165,250,.55);
+  border-radius:6px;color:#f1f5f9;font-family:inherit;font-size:11px;font-weight:700;
+  padding:2px 6px;width:90px;outline:none;letter-spacing:.5px;
+  box-shadow:0 0 0 3px rgba(59,130,246,.15)
+}
+.qbadge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;letter-spacing:.4px}
+.qbadge.mc{background:rgba(59,130,246,.15);color:var(--blue-lt)}
+.qbadge.hs{background:rgba(245,158,11,.15);color:var(--amber)}
+.bmBtn{width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:var(--r2);font-size:18px;color:var(--t3);transition:all .2s;border:1px solid transparent}
+.bmBtn:hover{background:rgba(245,158,11,.1);border-color:rgba(245,158,11,.3);color:var(--amber);transform:scale(1.12)}
+.bmBtn.on{color:var(--amber)}
+
+/* ── card body ──────────────────────────────────────────────────────────── */
+.cbody{padding:22px 22px 0}
+.qtext{font-size:16.5px;font-weight:400;line-height:1.8;color:var(--t1);white-space:pre-line;margin-bottom:20px}
+.imgs{display:flex;flex-direction:column;gap:10px;margin-bottom:20px}
+.imgs img{width:100%;max-height:60vh;object-fit:contain;border-radius:var(--r2);border:1px solid var(--border);background:rgba(0,0,0,.35);cursor:zoom-in;transition:transform .2s}
+.imgs img:hover{transform:scale(1.01)}
+
+/* tap hint */
+.tap-hint{display:flex;align-items:center;justify-content:center;gap:8px;padding:14px 22px 20px;color:var(--t3);font-size:13px;font-weight:600;letter-spacing:.3px;user-select:none}
+.tap-hint .dot{width:8px;height:8px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--purple));animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:.7}50%{transform:scale(1.5);opacity:1}}
+
+/* ── answer panel (back face) ───────────────────────────────────────────── */
+.ans-wrap{padding:22px;border-bottom:1px solid rgba(255,255,255,.06)}
+.ans-chip{display:inline-flex;align-items:center;gap:6px;background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.3);color:var(--green2);font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:4px 12px;border-radius:999px;margin-bottom:14px}
+.ans-text{font-size:19px;font-weight:700;color:var(--t1);line-height:1.5;margin-bottom:20px}
+.exp-label{font-size:10px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:var(--t3);margin-bottom:8px}
+.exp-text{font-size:14px;line-height:1.8;color:var(--t2);white-space:pre-line}
+.exp-imgs{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.exp-imgs img{width:100%;max-height:60vh;object-fit:contain;border-radius:var(--r2);border:1px solid var(--border);background:rgba(0,0,0,.35);cursor:zoom-in}
+
+/* self-assess */
+.assess-bar{display:flex;gap:10px;padding:16px 22px 20px}
+.assess-btn{flex:1;padding:13px;border-radius:var(--r2);font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:7px;transition:all .22s;border:1px solid transparent}
+.assess-btn.ok{background:rgba(16,185,129,.13);border-color:rgba(16,185,129,.35);color:var(--green2)}
+.assess-btn.ok:hover{background:rgba(16,185,129,.24);box-shadow:0 8px 26px rgba(16,185,129,.22);transform:translateY(-2px)}
+.assess-btn.bad{background:rgba(239,68,68,.11);border-color:rgba(239,68,68,.32);color:var(--red2)}
+.assess-btn.bad:hover{background:rgba(239,68,68,.2);box-shadow:0 8px 26px rgba(239,68,68,.2);transform:translateY(-2px)}
+.assessed-chip{display:flex;align-items:center;gap:6px;padding:16px 22px 20px;font-size:13px;font-weight:700;cursor:pointer;color:var(--t2);transition:color .2s}
+.assessed-chip:hover{color:var(--t1)}
+.assessed-chip .dot2{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.assessed-chip .dot2.ok{background:var(--green)}.assessed-chip .dot2.bad{background:var(--red)}
+
+/* flip-back hint on answer face */
+.back-hint{display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 22px 16px;color:var(--t3);font-size:12px;font-weight:600;letter-spacing:.3px;border-top:1px solid rgba(255,255,255,.05);user-select:none}
+
+/* ── bottom navigation ──────────────────────────────────────────────────── */
+.nav-bar{position:fixed;bottom:0;left:0;right:0;z-index:50;background:rgba(7,9,15,.9);backdrop-filter:blur(20px);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:center;padding:12px 20px}
+.nav-inner{display:flex;align-items:center;gap:12px;width:100%;max-width:760px}
+.navbtn{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:var(--r2);border:1px solid var(--border);background:rgba(255,255,255,.05);font-size:18px;color:var(--t2);transition:all .2s;flex-shrink:0}
+.navbtn:hover:not(:disabled){background:rgba(255,255,255,.1);color:var(--t1);transform:scale(1.06)}
+.navbtn:disabled{opacity:.3;cursor:not-allowed}
+.nav-mid{flex:1;display:flex;flex-direction:column;gap:5px;align-items:center}
+.nav-frac{font-size:11px;font-weight:700;color:var(--t3);letter-spacing:.5px;cursor:pointer;border-radius:5px;padding:2px 7px;transition:background .15s,color .15s}
+.nav-frac:hover{background:rgba(96,165,250,.12);color:var(--blue-lt)}
+.nav-track{width:100%;height:5px;background:rgba(255,255,255,.06);border-radius:999px;overflow:hidden}
+.nav-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--purple));border-radius:999px;transition:width .45s cubic-bezier(.34,1.56,.64,1)}
+
+/* ── jump input (shared style) ──────────────────────────────────────────── */
+.jump-input{background:rgba(255,255,255,.1);border:1.5px solid rgba(96,165,250,.55);border-radius:6px;color:#f1f5f9;font-family:inherit;font-size:11px;font-weight:700;padding:2px 8px;width:90px;outline:none;letter-spacing:.5px;box-shadow:0 0 0 3px rgba(59,130,246,.15)}
+
+/* ── image zoom modal ───────────────────────────────────────────────────── */
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.93);z-index:200;align-items:center;justify-content:center;cursor:zoom-out;backdrop-filter:blur(12px)}
+.modal.open{display:flex;animation:fadein .2s ease}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.modal img{max-width:96vw;max-height:94vh;object-fit:contain;border-radius:var(--r);box-shadow:0 40px 100px rgba(0,0,0,.9)}
+.modal-x{position:fixed;top:14px;right:14px;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff;cursor:pointer;transition:all .2s;z-index:201}
+.modal-x:hover{background:rgba(255,255,255,.22);transform:scale(1.1)}
+
+/* ── empty states ───────────────────────────────────────────────────────── */
+.empty{text-align:center;padding:60px 24px;color:var(--t2)}
+.empty-icon{font-size:48px;display:block;margin-bottom:14px}
+.empty h3{font-size:19px;font-weight:700;color:var(--t1);margin-bottom:8px}
+.empty p{font-size:13px;max-width:300px;margin:0 auto;line-height:1.7}
+
+/* ── toast ──────────────────────────────────────────────────────────────── */
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(40px);padding:9px 20px;border-radius:999px;font-size:13px;font-weight:700;z-index:300;transition:transform .28s cubic-bezier(.34,1.56,.64,1),opacity .25s;opacity:0;pointer-events:none;white-space:nowrap}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+.toast.ok{background:rgba(16,185,129,.92);color:#fff;box-shadow:0 8px 26px rgba(16,185,129,.4)}
+.toast.bad{background:rgba(239,68,68,.92);color:#fff;box-shadow:0 8px 26px rgba(239,68,68,.4)}
+.toast.inf{background:rgba(59,130,246,.92);color:#fff;box-shadow:0 8px 26px rgba(59,130,246,.4)}
+
+/* ── kbd hints ──────────────────────────────────────────────────────────── */
+.kbd-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;padding:0 18px 12px;opacity:.45}
+.kh{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--t2)}
+kbd{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:4px;padding:1px 5px;font-size:9px;font-family:inherit;font-weight:700}
+
+/* ── responsive ─────────────────────────────────────────────────────────── */
+@media(max-width:560px){
+  .hrow{padding:8px 12px;gap:8px}.exam-sub{display:none}
+  .pbar-wrap{padding:0 12px 4px}.fbar{padding:7px 12px}
+  main{padding:16px 10px 90px}
+  .cbody,.ans-wrap,.assess-bar,.tap-hint,.assessed-chip,.back-hint{padding-left:15px;padding-right:15px}
+  .ctop{padding:14px 15px 11px}
+  .qtext{font-size:15px}.ans-text{font-size:16px}
+  .navbtn{width:40px;height:40px;font-size:16px}.nav-bar{padding:10px 14px}
+  .kbd-row{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="orbs" aria-hidden="true">
+  <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
+</div>
+
+<div id="app">
+  <header>
+    <div class="hrow">
+      <div class="badge">⚡ SC-200</div>
+      <div class="exam-sub">Microsoft Security Operations Analyst</div>
+      <div class="hstats">
+        <div class="hstat ok">✓&thinsp;<span id="s-ok">0</span></div>
+        <div class="hstat bad">✗&thinsp;<span id="s-bad">0</span></div>
+        <div class="hstat fire" id="s-streak" style="display:none">🔥&thinsp;<span id="s-str">0</span></div>
+      </div>
+      <div class="iBtn" id="btn-shuf" onclick="toggleShuffle()" title="Shuffle">⇄</div>
+      <div class="iBtn" onclick="confirmReset()" title="Reset progress">↺</div>
+    </div>
+    <div class="pbar-wrap">
+      <div class="pbar-info"><span id="p-label">—</span><span id="p-pct">0%</span></div>
+      <div class="pbar-track"><div class="pbar-fill" id="p-fill" style="width:0%"></div></div>
+    </div>
+  </header>
+
+  <div class="fbar">
+    <div class="fp on"  data-f="all"        onclick="setFilter('all')">All 463</div>
+    <div class="fp"     data-f="unanswered" onclick="setFilter('unanswered')">📭 Unanswered</div>
+    <div class="fp"     data-f="wrong"      onclick="setFilter('wrong')">✗ Missed</div>
+    <div class="fp"     data-f="bookmarked" onclick="setFilter('bookmarked')">★ Bookmarked</div>
+  </div>
+
+  <main>
+    <div class="card-area">
+      <div id="card-slot"><!-- populated by JS --></div>
+      <div class="kbd-row">
+        <span class="kh"><kbd>Space</kbd> flip / flip back</span>
+        <span class="kh"><kbd>←</kbd><kbd>→</kbd> navigate</span>
+        <span class="kh"><kbd>Enter</kbd> next</span>
+        <span class="kh"><kbd>K</kbd> got it &nbsp;<kbd>J</kbd> missed</span>
+        <span class="kh"><kbd>B</kbd> bookmark</span>
+      </div>
+    </div>
+  </main>
+
+  <div class="nav-bar">
+    <div class="nav-inner">
+      <button class="navbtn" id="btn-prev" onclick="goPrev()" title="Previous (←)">←</button>
+      <div class="nav-mid">
+        <div class="nav-frac" id="nav-frac" onclick="startJumpNav(event)" title="Click to jump to a question">—</div>
+        <div class="nav-track"><div class="nav-fill" id="nav-fill" style="width:0%"></div></div>
+      </div>
+      <button class="navbtn" id="btn-next" onclick="goNext()" title="Next (→)">→</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modal" onclick="closeModal()">
+  <div class="modal-x" onclick="closeModal()">✕</div>
+  <img id="modal-img" src="" alt="Zoom">
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="quiz_data.js"></script>
+<script>
+'use strict';
+/* ────────────────────────────────────────────────────────────────────────────
+   CONSTANTS & STATE
+───────────────────────────────────────────────────────────────────────────── */
+const KEY = 'sc200_fc_v2';
+const ALL = typeof QUIZ_DATA !== 'undefined' ? QUIZ_DATA : [];
+
+let st      = loadState();
+let filtered= [];
+let ci      = 0;
+let shuffle = false;
+let shuffIdx= [];
+let flipped = false;
+let animLock= false;   // prevent double-flip during animation
+
+/* ── STORAGE ─────────────────────────────────────────────────────────────── */
+function loadState(){try{const r=localStorage.getItem(KEY);if(r)return JSON.parse(r);}catch(_){}return{ci:0,filter:'all',qs:{},streak:0};}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(_){}}
+function qst(n){if(!st.qs[n])st.qs[n]={r:null,bm:false};return st.qs[n];}
+
+/* ── LIST BUILD ──────────────────────────────────────────────────────────── */
+function buildList(){
+  const src=shuffle?shuffIdx.map(i=>ALL[i]):ALL;
+  switch(st.filter){
+    case 'unanswered':filtered=src.filter(q=>!qst(q.question_number).r);break;
+    case 'wrong':filtered=src.filter(q=>qst(q.question_number).r==='bad');break;
+    case 'bookmarked':filtered=src.filter(q=>qst(q.question_number).bm);break;
+    default:filtered=[...src];
+  }
+}
+function reshuffle(){
+  shuffIdx=Array.from({length:ALL.length},(_,i)=>i);
+  for(let i=shuffIdx.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffIdx[i],shuffIdx[j]]=[shuffIdx[j],shuffIdx[i]];}
+}
+
+/* ── NAVIGATION ──────────────────────────────────────────────────────────── */
+function goTo(n,skipFlipReset){
+  ci=Math.max(0,Math.min(filtered.length-1,n));
+  st.ci=ci;
+  if(!skipFlipReset)flipped=false;
+  animLock=false;
+  save();
+  renderCard();  // full re-render for navigation
+  updateNav();
+}
+function goNext(){goTo(ci+1);}
+function goPrev(){goTo(ci-1);}
+
+/* ── FILTER ──────────────────────────────────────────────────────────────── */
+function setFilter(f){
+  st.filter=f;ci=0;st.ci=0;flipped=false;
+  buildList();save();
+  document.querySelectorAll('.fp').forEach(p=>p.classList.toggle('on',p.dataset.f===f));
+  renderCard();updateNav();updateStats();
+}
+function toggleShuffle(){
+  shuffle=!shuffle;
+  document.getElementById('btn-shuf').classList.toggle('on',shuffle);
+  if(shuffle)reshuffle();
+  ci=0;st.ci=0;flipped=false;
+  buildList();renderCard();updateNav();
+  toast(shuffle?'⇄ Shuffle ON':'⇄ Shuffle OFF','inf');
+}
+
+/* ── RENDER ──────────────────────────────────────────────────────────────── */
+function renderCard(){
+  const slot=document.getElementById('card-slot');
+
+  if(!ALL.length){
+    slot.innerHTML=`<div class="card-scene"><div class="fc"><div class="empty"><span class="empty-icon">⚠️</span><h3>No data found</h3><p>Run <code>python gen_quiz_data.py</code> and refresh.</p></div></div></div>`;
+    return;
+  }
+  if(!filtered.length){
+    slot.innerHTML=`<div class="card-scene"><div class="fc"><div class="empty"><span class="empty-icon">✨</span><h3>Nothing here!</h3><p>No questions match this filter.</p></div></div></div>`;
+    updateNav();return;
+  }
+
+  const q =filtered[ci];
+  const qs=qst(q.question_number);
+  const isHotspot=q.question_type==='hotspot'||!q.has_radio_options||!q.options?.length;
+
+  const typeBadge=isHotspot
+    ?`<span class="qbadge hs">⊞ Hotspot</span>`
+    :`<span class="qbadge mc">◉ MCQ</span>`;
+
+  const topBar=`<div class="ctop">
+    <div class="cmeta">
+      <span class="qnum" onclick="event.stopPropagation();startJumpCard(event)" title="Click to jump to a question">
+        NO.&thinsp;${q.question_number}&ensp;/&ensp;${ALL.length}
+      </span>
+      ${typeBadge}
+    </div>
+    <button class="bmBtn ${qs.bm?'on':''}" onclick="event.stopPropagation();toggleBm(${q.question_number})" title="Bookmark">
+      ${qs.bm?'★':'☆'}
+    </button>
+  </div>`;
+
+  // images
+  const qImgHtml=(q.question_images||[]).map(u=>
+    `<img src="${u}" alt="Question diagram" onclick="event.stopPropagation();openModal('${u}')">`
+  ).join('');
+
+  // ── FRONT FACE ────────────────────────────────────────────────────────────
+  const frontHtml=`
+    <div class="fc" id="fc-front" style="${flipped?'display:none':''}" onclick="doFlip()">
+      ${topBar}
+      <div class="cbody">
+        <p class="qtext">${e(q.question_text)}</p>
+        ${qImgHtml?`<div class="imgs">${qImgHtml}</div>`:''}
+      </div>
+      <div class="tap-hint">
+        <div class="dot"></div>
+        Tap to reveal answer
+        <div class="dot" style="animation-delay:.6s"></div>
+      </div>
+    </div>`;
+
+  // ── BACK FACE ─────────────────────────────────────────────────────────────
+  const corOpt=(q.options||[]).find(o=>o.charAt(0)===q.correct_answer);
+  const ansText=corOpt?corOpt.replace(/^[A-Z]\.\s*/,''):(q.correct_answer||'See images below');
+  const ansLine=q.correct_answer?`${q.correct_answer}. ${ansText}`:ansText;
+  const expTxt=(q.explanation||'').replace(/^Explanation:\s*/i,'').trim();
+  const expImgHtml=(q.explanation_images||[]).map(u=>
+    `<img src="${u}" alt="Explanation diagram" onclick="openModal('${u}')">`
+  ).join('');
+  const hotspotImgs=isHotspot&&qImgHtml?`<div class="imgs" style="margin-top:14px">${qImgHtml}</div>`:'';
+
+  let bottomHtml;
+  if(!qs.r){
+    bottomHtml=`<div class="assess-bar">
+      <button class="assess-btn ok" onclick="assess('ok')">✓ Got it!</button>
+      <button class="assess-btn bad" onclick="assess('bad')">✗ Missed it</button>
+    </div>`;
+  }else{
+    const isOk=qs.r==='ok';
+    bottomHtml=`<div class="assessed-chip" onclick="toggleAssess(${q.question_number})" title="Click to toggle">
+      <div class="dot2 ${isOk?'ok':'bad'}"></div>
+      ${isOk?'Marked correct — click to change':'Marked incorrect — click to change'}
+    </div>`;
+  }
+
+  const backHtml=`
+    <div class="fc" id="fc-back" style="${flipped?'':'display:none'}" onclick="doFlip()">
+      ${topBar}
+      <div class="ans-wrap">
+        <div class="ans-chip">✓ Correct Answer</div>
+        <div class="ans-text">${e(ansLine)}</div>
+        ${expTxt?`<div class="exp-label">Explanation</div><div class="exp-text">${e(expTxt)}</div>`:''}
+        ${expImgHtml?`<div class="exp-imgs">${expImgHtml}</div>`:''}
+        ${hotspotImgs}
+      </div>
+      ${bottomHtml}
+      <div class="back-hint">↩ Tap to go back to question</div>
+    </div>`;
+
+  // Wrap both faces in a scene (scene gets the pop animation on navigation)
+  slot.innerHTML=`<div class="card-scene">${frontHtml}${backHtml}</div>`;
+}
+
+/* ── FLIP ANIMATION ──────────────────────────────────────────────────────── */
+/*
+  Architecture: both faces are always in the DOM.
+  doFlip() only animates visibility — it NEVER touches innerHTML.
+  This eliminates any blank-frame between destruction and creation.
+*/
+function doFlip(){
+  if(animLock)return;
+
+  const front=document.getElementById('fc-front');
+  const back =document.getElementById('fc-back');
+  if(!front||!back)return;
+
+  animLock=true;
+  flipped=!flipped;
+
+  const outEl=flipped?front:back;   // currently visible, going away
+  const inEl =flipped?back:front;   // currently hidden, coming in
+
+  // Animate OUT
+  outEl.style.animation='flipOut .18s ease-in forwards';
+
+  setTimeout(()=>{
+    // Hide outgoing face
+    outEl.style.display='none';
+    outEl.style.animation='';
+
+    // Show incoming face and animate IN
+    inEl.style.display='block';
+    // Force a reflow so the browser registers display:block BEFORE the animation
+    void inEl.offsetWidth;
+    inEl.style.animation='flipIn .22s ease-out forwards';
+
+    setTimeout(()=>{
+      inEl.style.animation='';
+      animLock=false;
+    },230);
+  },185);
+}
+
+/* ── SELF-ASSESS ─────────────────────────────────────────────────────────── */
+function assess(result){
+  const q=filtered[ci];if(!q)return;
+  const qs=qst(q.question_number);
+  qs.r=result;
+  if(result==='ok'){st.streak=(st.streak||0)+1;toast('✓ Marked correct!','ok');}
+  else{st.streak=0;toast('✗ Marked incorrect','bad');}
+  save();updateStats();
+  // Update only the assess area of the back face — no full re-render, no flicker
+  const back=document.getElementById('fc-back');
+  if(back){
+    const assessArea=back.querySelector('.assess-bar')||back.querySelector('.assessed-chip');
+    if(assessArea){
+      const isOk=result==='ok';
+      const div=document.createElement('div');
+      div.className='assessed-chip';
+      div.title='Click to toggle';
+      div.onclick=()=>toggleAssess(q.question_number);
+      div.innerHTML=`<div class="dot2 ${isOk?'ok':'bad'}"></div>${isOk?'Marked correct — click to change':'Marked incorrect — click to change'}`;
+      assessArea.replaceWith(div);
+    }
+  }
+}
+function toggleAssess(qnum){
+  const qs=qst(qnum);
+  qs.r=qs.r==='ok'?'bad':'ok';
+  if(qs.r==='bad')st.streak=0;
+  save();updateStats();
+  const back=document.getElementById('fc-back');
+  if(back){
+    const chip=back.querySelector('.assessed-chip');
+    if(chip){
+      const isOk=qs.r==='ok';
+      chip.innerHTML=`<div class="dot2 ${isOk?'ok':'bad'}"></div>${isOk?'Marked correct — click to change':'Marked incorrect — click to change'}`;
+    }
+  }
+}
+
+/* ── BOOKMARK ────────────────────────────────────────────────────────────── */
+function toggleBm(qnum){
+  const qs=qst(qnum);
+  qs.bm=!qs.bm;
+  toast(qs.bm?'★ Bookmarked':'☆ Removed','inf');
+  save();
+  // Update both faces' bookmark button without re-render
+  document.querySelectorAll('.bmBtn').forEach(b=>{
+    b.className='bmBtn'+(qs.bm?' on':'');
+    b.innerHTML=qs.bm?'★':'☆';
+  });
+  if(st.filter==='bookmarked'){buildList();if(ci>=filtered.length)ci=Math.max(0,filtered.length-1);renderCard();updateNav();}
+}
+
+/* ── JUMP TO QUESTION ────────────────────────────────────────────────────── */
+function jumpToQuestion(n){
+  n=parseInt(n,10);
+  if(isNaN(n)||n<1||n>ALL.length)return false;
+  // Search in current filtered list first
+  let idx=filtered.findIndex(q=>q.question_number===n);
+  if(idx===-1){
+    // Switch to All and search there
+    st.filter='all';buildList();
+    document.querySelectorAll('.fp').forEach(p=>p.classList.toggle('on',p.dataset.f==='all'));
+    idx=filtered.findIndex(q=>q.question_number===n);
+  }
+  if(idx!==-1){flipped=false;goTo(idx);toast(`Jumped to Q${n}`,'inf');return true;}
+  return false;
+}
+
+function _makeJumpInput(placeholder,onCommit,onCancel){
+  const inp=document.createElement('input');
+  inp.type='number';inp.min=1;inp.max=ALL.length;
+  inp.placeholder=placeholder;
+  inp.className='jump-input';
+  inp.onkeydown=(ev)=>{
+    ev.stopPropagation();
+    if(ev.key==='Enter'){if(!jumpToQuestion(inp.value))inp.style.borderColor='rgba(239,68,68,.7)';}
+    else if(ev.key==='Escape'){onCancel();}
+  };
+  inp.onblur=()=>setTimeout(onCancel,120);
+  return inp;
+}
+
+// Jump from the card header qnum label
+function startJumpCard(ev){
+  const span=ev.currentTarget;
+  const inp=_makeJumpInput(span.textContent.replace(/\D+/g,''),null,()=>renderCard());
+  span.replaceWith(inp);
+  inp.focus();inp.select();
+}
+
+// Jump from the bottom nav fraction
+function startJumpNav(ev){
+  const el=document.getElementById('nav-frac');
+  const inp=_makeJumpInput(filtered[ci]?.question_number||'',null,()=>updateNav());
+  inp.style.textAlign='center';
+  el.replaceWith(inp);
+  inp.focus();inp.select();
+  inp.onblur=()=>setTimeout(()=>{
+    // restore nav-frac if it was removed
+    if(!document.getElementById('nav-frac')){
+      const d=document.createElement('div');
+      d.id='nav-frac';d.className='nav-frac';d.onclick=(e)=>startJumpNav(e);
+      d.title='Click to jump to a question';
+      inp.replaceWith(d);updateNav();
+    }
+  },120);
+}
+
+/* ── STATS / NAV ─────────────────────────────────────────────────────────── */
+function updateStats(){
+  const vals=Object.values(st.qs);
+  const ok=vals.filter(q=>q.r==='ok').length;
+  const bad=vals.filter(q=>q.r==='bad').length;
+  const str=st.streak||0;
+  document.getElementById('s-ok').textContent=ok;
+  document.getElementById('s-bad').textContent=bad;
+  document.getElementById('s-str').textContent=str;
+  document.getElementById('s-streak').style.display=str>=2?'flex':'none';
+}
+function updateNav(){
+  const tot=filtered.length;
+  const pos=tot?ci+1:0;
+  const pct=tot?Math.round((pos/tot)*100):0;
+  document.getElementById('p-label').textContent=tot?`${pos} / ${tot}`:'—';
+  document.getElementById('p-pct').textContent=pct+'%';
+  document.getElementById('p-fill').style.width=pct+'%';
+  const frac=document.getElementById('nav-frac');
+  if(frac)frac.textContent=tot?`${pos} / ${tot}`:'—';
+  document.getElementById('nav-fill').style.width=pct+'%';
+  const prev=document.getElementById('btn-prev');
+  const next=document.getElementById('btn-next');
+  if(prev)prev.disabled=(ci===0);
+  if(next)next.disabled=(!tot||ci===tot-1);
+}
+
+/* ── KEYBOARD ────────────────────────────────────────────────────────────── */
+function setupKB(){
+  document.addEventListener('keydown',ev=>{
+    if(ev.target.closest('input,textarea'))return;
+    const q=filtered[ci];const qs=q&&qst(q.question_number);
+    switch(ev.key){
+      case ' ':ev.preventDefault();doFlip();break;
+      case 'ArrowRight':case 'ArrowDown':ev.preventDefault();goNext();break;
+      case 'ArrowLeft':case 'ArrowUp':ev.preventDefault();goPrev();break;
+      case 'Enter':if(flipped)goNext();break;
+      case 'k':case 'K':if(flipped&&q&&!qs?.r)assess('ok');break;
+      case 'j':case 'J':if(flipped&&q&&!qs?.r)assess('bad');break;
+      case 'b':case 'B':if(q)toggleBm(q.question_number);break;
+      case 'Escape':closeModal();break;
+    }
+  });
+}
+
+/* ── SWIPE ───────────────────────────────────────────────────────────────── */
+function setupSwipe(){
+  let sx=0,sy=0;
+  document.addEventListener('touchstart',e=>{sx=e.changedTouches[0].clientX;sy=e.changedTouches[0].clientY;},{passive:true});
+  document.addEventListener('touchend',e=>{
+    const dx=e.changedTouches[0].clientX-sx;const dy=e.changedTouches[0].clientY-sy;
+    if(Math.abs(dx)>Math.abs(dy)&&Math.abs(dx)>55){if(dx<0)goNext();else goPrev();}
+  },{passive:true});
+}
+
+/* ── RESET ───────────────────────────────────────────────────────────────── */
+function confirmReset(){
+  if(confirm('Reset ALL progress? This cannot be undone.')){
+    st={ci:0,filter:'all',qs:{},streak:0};ci=0;flipped=false;shuffle=false;
+    document.getElementById('btn-shuf').classList.remove('on');
+    save();setFilter('all');toast('Progress reset','inf');
+  }
+}
+
+/* ── MODAL ───────────────────────────────────────────────────────────────── */
+function openModal(url){document.getElementById('modal-img').src=url;document.getElementById('modal').classList.add('open');document.body.style.overflow='hidden';}
+function closeModal(){document.getElementById('modal').classList.remove('open');document.body.style.overflow='';}
+
+/* ── TOAST ───────────────────────────────────────────────────────────────── */
+let tTimer;
+function toast(msg,type='inf'){
+  const t=document.getElementById('toast');t.className='toast '+type;t.textContent=msg;
+  clearTimeout(tTimer);requestAnimationFrame(()=>t.classList.add('show'));
+  tTimer=setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+/* ── UTILS ───────────────────────────────────────────────────────────────── */
+function e(s=''){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+
+/* ── BOOT ────────────────────────────────────────────────────────────────── */
+document.addEventListener('DOMContentLoaded',()=>{
+  buildList();
+  ci=Math.min(st.ci||0,Math.max(0,filtered.length-1));
+  renderCard();updateNav();updateStats();
+  setupKB();setupSwipe();
+});
+</script>
+</body>
+</html>

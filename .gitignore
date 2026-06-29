@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Debug screenshots & logs
+debug_*.png
+debug_*.html
+*.log
+
+# Checkpoints / Scraper raw data cache (if you only want the quiz to be clean)
+# Note: keeping freecram_sc200.json and freecram_images/ since they are required for the quiz data!
+freecram_checkpoint.json
+
+# Local system files
+.DS_Store
+Thumbs.db
